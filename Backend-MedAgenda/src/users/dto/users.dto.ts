@@ -1,11 +1,31 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsPhoneNumber, IsString, Length, MaxLength, MinLength, IsDateString, IsEnum, IsIn } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional, IsPhoneNumber, IsString, Length, MaxLength, MinLength, IsDateString, IsEnum, IsIn, Equals, Matches } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { Transform } from "class-transformer";
+import { DATA_POLICY_HASH, DATA_POLICY_VERSION } from "../data-policy";
+import { normalizeRegistrationPhone, trimRegistrationValue } from "../registration-validation";
 
 export class CreateUserDto {
+    @ApiProperty({ type: Boolean, enum: [true] })
+    @Equals(true, { message: "Debes aceptar la política de tratamiento de datos." })
+    data_consent: true;
+
+    @ApiProperty({ example: DATA_POLICY_VERSION })
+    @IsString()
+    @MaxLength(32)
+    @Matches(/^[A-Za-z0-9_.-]+$/)
+    data_policy_version: string;
+
+    @ApiProperty({ example: DATA_POLICY_HASH })
+    @IsString()
+    @Matches(/^[a-f0-9]{64}$/)
+    data_policy_hash: string;
+
     @ApiProperty({
         description: 'First name of the user.',
         example: 'Jane',
     })
+    @Transform(({ value }) => trimRegistrationValue(value))
+    @MaxLength(50)
     @IsNotEmpty()
     @IsString()
     first_name: string;
@@ -15,6 +35,8 @@ export class CreateUserDto {
         example: 'Alexandra',
         nullable: true,
     })
+    @Transform(({ value }) => trimRegistrationValue(value))
+    @MaxLength(50)
     @IsOptional()
     @IsString()
     second_name?: string | null;
@@ -23,6 +45,8 @@ export class CreateUserDto {
         description: 'First last name / surname of the user.',
         example: 'Doe',
     })
+    @Transform(({ value }) => trimRegistrationValue(value))
+    @MaxLength(50)
     @IsNotEmpty()
     @IsString()
     first_last_name: string;
@@ -31,6 +55,8 @@ export class CreateUserDto {
         description: 'Second last name / surname of the user.',
         example: 'Smith',
     })
+    @Transform(({ value }) => trimRegistrationValue(value))
+    @MaxLength(50)
     @IsNotEmpty()
     @IsString()
     second_last_name: string;
@@ -41,6 +67,8 @@ export class CreateUserDto {
         minLength: 5,
         maxLength: 15,
     })
+    @Transform(({ value }) => trimRegistrationValue(value))
+    @Matches(/^[A-Za-z0-9]{5,15}$/)
     @IsNotEmpty()
     @IsString()
     @Length(5,15)
@@ -50,6 +78,9 @@ export class CreateUserDto {
         description: 'Contact phone number with country code.',
         example: '+50371001234',
     })
+    @Transform(({ value }) => normalizeRegistrationPhone(value))
+    @Matches(/^\+[1-9]\d{6,14}$/)
+    @MaxLength(16)
     @IsNotEmpty()
     @IsPhoneNumber()
     user_phone_number: string;
@@ -58,6 +89,8 @@ export class CreateUserDto {
         description: 'Email address that will be used to sign in.',
         example: 'jane.doe@example.com',
     })
+    @Transform(({ value }) => typeof value === "string" ? value.trim().toLowerCase() : value)
+    @MaxLength(255)
     @IsNotEmpty()
     @IsEmail()
     user_email_address: string;
@@ -179,6 +212,9 @@ export class UpdateProfileDto {
         description: 'Contact phone number with country code.',
         example: '+50371001234',
     })
+    @Transform(({ value }) => normalizeRegistrationPhone(value))
+    @Matches(/^\+[1-9]\d{6,14}$/)
+    @MaxLength(16)
     @IsOptional()
     @IsPhoneNumber()
     user_phone_number?: string;

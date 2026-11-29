@@ -1,8 +1,8 @@
 import { Db } from '../../db/types/types';
 import { CreateUserDto, UpdateProfileDto } from "../dto/users.dto";
 
-export async function insertUser(db: Db, dto: CreateUserDto): Promise<void> {
-    await db.execute(
+export async function insertUser(db: Db, dto: CreateUserDto): Promise<number> {
+    const result = await db.execute(
         `INSERT INTO users (
             first_name, second_name, first_last_name, second_last_name,
             legal_id, user_phone_number, user_email_address, password_hash,
@@ -27,6 +27,15 @@ export async function insertUser(db: Db, dto: CreateUserDto): Promise<void> {
             dto.emergency_contact_name || null,
             dto.emergency_contact_phone || null
         ]
+    );
+    return Number(result.insertId);
+}
+
+export async function insertDataConsent(db: Db, userId: number, version: string, hash: string, snapshot: string): Promise<void> {
+    await db.execute(
+        `INSERT INTO user_data_consents(user_id,accepted,policy_version,policy_hash,policy_snapshot,accepted_at)
+         VALUES (?,TRUE,?,?,?,UTC_TIMESTAMP(3))`,
+        [userId, version, hash, snapshot],
     );
 }
 

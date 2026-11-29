@@ -1,13 +1,21 @@
-import { Body, Controller, Get, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { ChangePasswordDto, CreateUserDto, UpdateProfileDto } from './dto/users.dto';
 import { JwtAuthGuard } from '../auth/jwt/jwt-auth.guard';
+import { getDataPolicy } from './data-policy';
+import type { DataPolicyDocument } from './data-policy';
 
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
     constructor(private readonly userService: UsersService){}
+
+    @Get('data-policy')
+    @Header('Cache-Control', 'no-store')
+    getDataPolicy(): DataPolicyDocument {
+        return getDataPolicy();
+    }
 
     @ApiOperation({ summary: 'Register a new user account.' })
     @ApiBody({ type: CreateUserDto })

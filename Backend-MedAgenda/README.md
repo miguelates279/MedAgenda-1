@@ -1,98 +1,133 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# MedAgenda · Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API de MedAgenda para registro, clínicas, agenda médica, despacho de citas y recetas. Este directorio contiene el servidor de la aplicación móvil.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- Repositorio del servidor: https://github.com/PirrY/MedAgenda, carpeta `Backend-MedAgenda`.
+- Aplicación móvil: https://github.com/miguelates279/MedAgenda-Movil, rama `Main`.
+- API de entrega: https://med-agenda-1-three.vercel.app
+- Swagger: https://med-agenda-1-three.vercel.app/api/docs
+- APK de entrega: https://drive.google.com/file/d/14yPtYtOg1QsSHOXsW7pGWazr2jY-9oAR/view
 
-## Description
+La URL base de las rutas es la raíz del servidor: `/users`, `/auth`, `/clinics`, etc. `/api/docs` corresponde a Swagger; no se debe añadir `/api` a todas las rutas.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tecnologías y estructura
 
-## Project setup
+Node.js y TypeScript con NestJS sobre Express, MySQL mediante `mysql2`, JWT/Passport, bcrypt y Swagger. El `package-lock.json` fija NestJS 11.1.8, TypeScript 5.9.3 y mysql2 3.15.3; usar `npm ci` para respetarlo. El entorno local de referencia utiliza Node 22.23.3 y npm 10.9.9. El comando de migraciones utiliza `process.loadEnvFile`, disponible en ese entorno.
 
-```bash
-$ npm install
+[AppModule](src/app.module.ts) integra usuarios, autenticación, clínicas, médicos, ubicación, citas, administración y recetas. Los controladores reciben DTO validados y delegan en servicios. Los repositorios `repo/reads.ts` y `repo/writes.ts` realizan SQL explícito. Las reglas de agenda y transiciones se separan en [appointment-scheduling.ts](src/appointments/appointment-scheduling.ts) y [appointment-workflow.ts](src/appointments/appointment-workflow.ts).
+
+[DatabaseService](src/db/database.service.ts) comparte un pool, entrega fechas SQL como texto y ofrece `inTx` con conexión única, commit, rollback y liberación de conexión. El registro con consentimiento y los cambios de agenda utilizan transacciones. No se utiliza un ORM ni se divide el backend en microservicios.
+
+## Instalación y configuración local
+
+Ejecutar desde `Backend-MedAgenda` con Node 22, npm y un servidor MySQL. El esquema necesita InnoDB, JSON y restricciones CHECK efectivamente aplicadas; las migraciones verifican tipos, índices y restricciones existentes. No se presupone compatibilidad con MariaDB.
+
+```sh
+npm ci
+cp .env.example .env
 ```
 
-## Compile and run the project
+En PowerShell también se puede copiar con `Copy-Item .env.example .env`. Reemplazar los valores `REPLACE_WITH_...` antes de arrancar. Mantener `.env`, contraseñas, certificados y claves de respaldo fuera del control de versiones.
 
-```bash
-# development
-$ npm run start
+| Variable | Uso |
+| --- | --- |
+| `PORT` | Puerto local; el valor por defecto es 3001. |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | Conexión MySQL. El SQL base usa el nombre fijo `MedAgenda`. |
+| `DB_CONNECTION_LIMIT` | Límite del pool; por defecto 2. |
+| `DB_SSL` | Activa TLS cuando vale `true`; un host de Aiven también lo activa. |
+| `DB_SSL_CA` | Ruta local al certificado CA que lee el comando de migraciones cuando utiliza TLS. |
+| `JWT_SECRET` | Secreto privado para firmar y verificar JWT. |
+| `JWT_EXPIRY_TIME` | Configuración requerida de `JwtModule`; usar `7d` en el ejemplo. |
+| `MIGRATION_BACKUP_KEY` | 32 bytes aleatorios representados por 64 caracteres hexadecimales para cifrar el respaldo de migración. Sustituir el marcador del ejemplo y conservar la clave separada del respaldo. |
+| `WORKFLOW_INTEGRATION` | Las pruebas E2E con MySQL se habilitan solo con `1`; el ejemplo las deja desactivadas. |
+| `VERCEL` | Variable gestionada por la plataforma. Dejarla vacía en local; si tiene valor se utiliza el handler serverless y no se abre el puerto local. |
 
-# watch mode
-$ npm run start:dev
+El login actual fija una duración de 7 días en [AuthService.signToken](src/auth/auth.service.ts), aunque `JwtModule` lea `JWT_EXPIRY_TIME`. Cambiar únicamente esa variable no cambia la duración que fija ese método.
 
-# production mode
-$ npm run start:prod
+El pool de ejecución activa TLS con `rejectUnauthorized:false`; actualmente no valida el certificado del servidor. El CLI de migraciones sí usa `rejectUnauthorized:true` y `verifyIdentity:true`, con CA opcional mediante `DB_SSL_CA`. Configurar esa ruta no modifica la validación TLS del pool de ejecución.
+
+## Crear un esquema local nuevo
+
+La instalación de dependencias y el arranque de Nest no crean tablas ni datos DEMO. `db:migrate` amplía un esquema base existente: no sustituye a `MedAgenda.sql`.
+
+1. Usar una instancia local dedicada sin una base previa llamada `MedAgenda`. Revisar el destino y `SHOW DATABASES LIKE 'MedAgenda';`: debe devolver cero filas. Si ya existe, no importar encima. El script base contiene `CREATE DATABASE MedAgenda` y `USE MedAgenda` y no está pensado para repetirse sobre una instalación existente.
+2. Desde el cliente MySQL, conectado a esa instancia y con permisos para crear la base, ejecutar:
+
+```sql
+SET SESSION default_storage_engine = 'InnoDB';
+SOURCE MedAgenda.sql;
 ```
 
-## Run tests
+3. Configurar `.env` para esa base, incluyendo una `MIGRATION_BACKUP_KEY` propia válida. El usuario que ejecuta las migraciones necesita acceso a las tablas y permisos para las operaciones DDL correspondientes. Ejecutar las tres migraciones mediante el runner. Ejemplo de ruta privada fuera del repositorio en PowerShell:
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```powershell
+$backupDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MedAgenda/backups'
+npm run db:migrate -- --backup-dir "$backupDirectory"
 ```
 
-## Deployment
+En otro sistema, pasar una ruta privada equivalente a `--backup-dir`. [scripts/migrate.cjs](scripts/migrate.cjs) carga automáticamente el `.env` situado en este directorio. Antes de migraciones pendientes crea un respaldo cifrado AES256-GCM, toma un lock de MySQL, verifica checksums y registra cada versión en `schema_migrations`. Exige tablas InnoDB y rechaza bases con vistas, triggers o rutinas que ese respaldo no cubre. Los cambios DDL no forman una transacción global ni tienen restauración automática.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+El orden es:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Archivo | Resultado principal |
+| --- | --- |
+| `20261126_001_appointment_workflow.cjs` | Estados, versiones, eventos e índices de las citas. |
+| `20261126_002_clinic_administration.cjs` | Duración por cita y especialidades del médico dentro de cada clínica. |
+| `20261129_003_registration_consent.cjs` | Constancias de consentimiento; no inventa aceptaciones para usuarios previos. |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+4. Solo en esta instalación nueva y con los catálogos vacíos, cargar una vez los catálogos de ubicación y especialidades. Utilizan IDs de ejemplo y no son seeds idempotentes:
+
+```sql
+SOURCE LocationExampleRegs.sql;
+SOURCE SpecialtyExampleRegs.sql;
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+5. Comprobar las tres versiones y las 16 tablas resultantes: 12 del esquema base, 3 añadidas por las migraciones y `schema_migrations`.
 
-## Resources
+```sql
+USE MedAgenda;
+SELECT version FROM schema_migrations ORDER BY version;
+SELECT COUNT(*) AS base_tables FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE';
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+No ejecutar `migration_add_user_fields.sql` después del esquema actual: los campos de perfil ya están en `MedAgenda.sql`. `clear_all_tables.sql`, `populate_database.sql` y `ClinicsAndMembers.sql` no forman parte de este procedimiento. Los SQL históricos de demostración no recrean las cuentas y citas de entrega. Para datos nuevos, registrar usuarios y crear la clínica/equipo mediante la app o los contratos de Swagger.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+En una base existente, omitir el SQL base y los catálogos de ejemplo. Preparar su respaldo, revisar compatibilidad y aplicar solo las migraciones pendientes mediante el runner; una segunda ejecución sin pendientes no vuelve a aplicarlas.
 
-## Support
+## Ejecutar y comprobar
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```sh
+npm run start:dev
+```
 
-## Stay in touch
+Servidor local: `http://localhost:3001`, salvo otro `PORT`. Swagger local: `http://localhost:3001/api/docs`. El endpoint público `GET /users/data-policy` permite comprobar el contrato de política. Para ejecutar la compilación:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```sh
+npm run build
+npm run start:prod
+```
 
-## License
+`build` ejecuta Nest y `tsc-alias`; `start:prod` ejecuta `dist/main`. El handler de [main.ts](src/main.ts) permite el despliegue en Vercel, con las variables y acceso MySQL configurados en la plataforma. Este README no despliega ni crea recursos remotos.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Acceso y funcionalidades
+
+El catálogo, los filtros y la política tienen rutas públicas. `POST /auth/login` entrega un JWT; las operaciones protegidas usan `Authorization: Bearer <token>`. El registro requiere consentimiento literal `true` y la versión/hash actuales de `GET /users/data-policy`; cuenta y constancia se guardan juntas. El teléfono se normaliza a E.164 y se conservan ambos apellidos obligatorios.
+
+Los permisos se comprueban por clínica: Owner se obtiene de `clinics.clinic_owner`; Admin, Doctor y Employee se almacenan en `clinic_members`. El paciente accede a sus propios datos y citas. El propietario crea/administra su clínica; Owner/Admin gestionan los recursos permitidos y el equipo, y solo Owner puede eliminar una clínica sin registros clínicos que lo impidan. La recepción corresponde a Employee.
+
+La agenda usa hora de Colombia y exige al menos 60 minutos para agendar, cancelar o reprogramar. Valida jornada, descanso, duración, disponibilidad, cierre y fines de semana. Los estados son `scheduled`, `confirmed`, `waiting`, `called`, `in_progress`, `completed`, `cancelled` y `no_show`, con acciones autorizadas, versiones y eventos; no son cambios libres de un campo.
+
+Las recetas conservan paciente, médico autor, clínica, texto y fecha. Su contrato de documento entrega JSON autorizado al paciente titular o autor; el cliente genera el PDF. Los avisos 24 h/1 h son notificaciones locales de la app móvil: el backend proporciona las citas, no es un servicio de push remoto.
+
+## Pruebas y límites de reproducción
+
+```sh
+npm test -- --runInBand
+```
+
+Las pruebas unitarias usan Jest. `npm run lint` aplica correcciones con `--fix`; no es un comando de consulta. `npm run test:e2e -- --runInBand` mantiene desactivadas las integraciones SQL mientras `WORKFLOW_INTEGRATION` no sea `1`; pruebas omitidas no equivalen a pruebas aprobadas.
+
+Las E2E SQL necesitan un fixture descartable con nombre `medagenda_workflow_qa_...`. Algunas además exigen host 127.0.0.1, puerto 3317 y un datadir específico bajo `MedAgenda-Movil/dist/workflow/mysql-local/data`, así como datos base con IDs esperados. Esa preparación no está automatizada en los archivos versionados de este backend; no basta copiar `.env.example` para ejecutar las E2E. No deben dirigirse a la base de entrega ni a datos de usuarios.
+
+El esquema recién creado queda sin usuarios, clínicas, citas ni recetas. Las credenciales de demostración se entregan por el canal académico correspondiente y no se incluyen aquí. La configuración y las migraciones no habilitan operaciones clínicas sin conexión ni convierten el historial textual en un expediente médico integral o en una certificación legal.

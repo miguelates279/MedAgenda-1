@@ -1,5 +1,20 @@
+# MedAgenda
 
-# MedAgenda.
+## Entrega móvil 2026-03
+
+Este repositorio contiene el backend reutilizado y ampliado para MedAgenda Móvil en `Backend-MedAgenda/`. La aplicación móvil actual se mantiene en un repositorio separado.
+
+- [Backend: arquitectura, instalación, MySQL, migraciones y configuración](Backend-MedAgenda/README.md).
+- [Frontend móvil: Expo SDK 57, React Native y NativeWind](https://github.com/miguelates279/MedAgenda-Movil).
+- [API desplegada](https://med-agenda-1-three.vercel.app/api/docs).
+- [APK Android de la entrega](https://drive.google.com/file/d/14yPtYtOg1QsSHOXsW7pGWazr2jY-9oAR/view).
+- [Carpeta de entrega](https://drive.google.com/drive/folders/1cf-8q4MsGzFgwowA00F2die24dUAtpuG).
+
+El backend vigente utiliza NestJS y MySQL. Los recordatorios de citas son locales y se programan desde la aplicación móvil. Los datos DEMO y accesos por rol están en el documento y en `LEEME.txt` de la entrega.
+
+El contenido siguiente conserva la documentación y los autores del proyecto original. Sus objetivos y tecnologías propuestas son antecedentes; las instrucciones del backend vigente y su alcance real están en el README enlazado arriba.
+
+## Antecedente del proyecto original
 ## Repositorio oficial de MedAgenda
 **Por**: Santiago Jiménez Cotrini, Miguel Suárez Obando, Diana Sofía Paque, Daniel Giraldo Valencia
 

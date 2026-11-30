@@ -2,7 +2,7 @@
 
 API de MedAgenda para registro, clínicas, agenda médica, despacho de citas y recetas. Este directorio contiene el servidor de la aplicación móvil.
 
-- Repositorio del servidor: https://github.com/PirrY/MedAgenda, carpeta `Backend-MedAgenda`.
+- Repositorio del servidor: https://github.com/miguelates279/MedAgenda-1, carpeta `Backend-MedAgenda`.
 - Aplicación móvil: https://github.com/miguelates279/MedAgenda-Movil, rama `Main`.
 - API de entrega: https://med-agenda-1-three.vercel.app
 - Swagger: https://med-agenda-1-three.vercel.app/api/docs
